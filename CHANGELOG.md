@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v4.83.7-aio.2 - 2026-11-28
+
+### Fixes
+
+- Convert SQL_ASCII databases to UTF8 and make the relay TLS level configurable (#212)
+
 ## v4.83.7-aio.1 - 2026-11-28
 
 ### Fixes
