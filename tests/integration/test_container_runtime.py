@@ -62,6 +62,78 @@ def test_happy_path_boot_and_restart(runtime: DockerRuntime) -> None:
         )
 
 
+# The internal cluster as images before v4.83.6-aio.1 left it: initdb with no locale
+# gives SQL_ASCII, where psycopg2 cannot send a name such as "Søren" (issue #122).
+SQL_ASCII_CLUSTER = r"""
+set -eu
+pg_bin="$(find /usr/lib/postgresql -mindepth 2 -maxdepth 2 -type d -name bin | sort | head -n 1)"
+as_pg() { su -s /bin/sh postgres -c "$1"; }
+mkdir -p /appdata/postgres /run/postgresql
+chown postgres:postgres /appdata/postgres /run/postgresql
+chmod 700 /appdata/postgres
+as_pg "$pg_bin/initdb --encoding=SQL_ASCII --locale=C -D /appdata/postgres" >/dev/null
+printf '%s\n' legacy-internal-pass >/appdata/postgres/.sl_internal_pass
+chown postgres:postgres /appdata/postgres/.sl_internal_pass
+as_pg "$pg_bin/pg_ctl -D /appdata/postgres -o \"-c listen_addresses=''\" -w start" >/dev/null
+as_pg "$pg_bin/psql -v ON_ERROR_STOP=1 -d postgres -qc \"CREATE ROLE simplelogin LOGIN PASSWORD 'legacy-internal-pass'\""
+as_pg "$pg_bin/createdb -O simplelogin simplelogin"
+as_pg "$pg_bin/psql -v ON_ERROR_STOP=1 -d simplelogin -qc \"CREATE TABLE aio_probe (name text); ALTER TABLE aio_probe OWNER TO simplelogin; INSERT INTO aio_probe VALUES ('ascii-before-upgrade')\""
+as_pg "$pg_bin/pg_ctl -D /appdata/postgres -m fast -w stop" >/dev/null
+"""
+
+NON_ASCII_ROUND_TRIP = (
+    "DB_URI=$(cat /run/s6/container_environment/DB_URI) /code/.venv/bin/python -c "
+    "\"import os, psycopg2; c = psycopg2.connect(os.environ['DB_URI']); cur = c.cursor(); "
+    "cur.execute('insert into aio_probe values (%s)', ('S\\u00f8ren',)); c.commit(); "
+    "cur.execute('select count(*) from aio_probe where name = %s', ('S\\u00f8ren',)); "
+    "print(cur.fetchone()[0])\""
+)
+
+
+def test_sql_ascii_database_from_older_images_becomes_utf8(
+    runtime: DockerRuntime,
+) -> None:
+    def psql(container, database: str, sql: str) -> str:
+        return container.exec(
+            f"su -s /bin/sh postgres -c \"psql -d {database} -Atc '{sql}'\""
+        ).stdout.strip()
+
+    with runtime.container(
+        env_overrides={"DISABLE_REGISTRATION": "1"},
+        preseed_appdata=[SQL_ASCII_CLUSTER],
+    ) as container:
+        container.wait_for_http()
+        assert psql(container, "simplelogin", "show server_encoding") == "UTF8"  # nosec B101
+        assert (  # nosec B101
+            psql(container, "simplelogin", "select name from aio_probe")
+            == "ascii-before-upgrade"
+        )
+        assert psql(container, "simplelogin", "select count(*) from users") == "0"  # nosec B101
+        databases = psql(container, "postgres", "select datname from pg_database")
+        legacy = [
+            name
+            for name in databases.splitlines()
+            if name.startswith("simplelogin_sql_ascii_")
+        ]
+        assert len(legacy) == 1  # nosec B101
+        assert (  # nosec B101
+            psql(container, legacy[0], "show server_encoding") == "SQL_ASCII"
+        )
+        backups = container.exec("ls /appdata/backups").stdout.split()
+        assert len(backups) == 1  # nosec B101
+        assert backups[0].startswith("simplelogin-sql-ascii-")  # nosec B101
+        assert container.exec(NON_ASCII_ROUND_TRIP).stdout.strip() == "1"  # nosec B101
+
+        container.restart()
+        container.wait_for_http()
+        assert psql(container, "simplelogin", "show server_encoding") == "UTF8"  # nosec B101
+        assert (  # nosec B101
+            psql(container, "postgres", "select datname from pg_database").splitlines()
+            == databases.splitlines()
+        )
+        assert container.exec("ls /appdata/backups").stdout.split() == backups  # nosec B101
+
+
 def _submit_registration(container, email: str) -> str:
     register_url = f"http://127.0.0.1:{container.http_port}/auth/register"
     opener = urllib.request.build_opener(
@@ -208,6 +280,7 @@ def test_pgp_key_generation(runtime: DockerRuntime) -> None:
                 "CUSTOM_RELAYHOST": "[smtp.example.net]:587",
                 "CUSTOM_USERNAME": "smtp-user",
                 "CUSTOM_PASSWORD": "smtp-pass",  # nosec B105
+                "RELAY_TLS_SECURITY_LEVEL": "encrypt",
             },
             "[smtp.example.net]:587 smtp-user:smtp-pass",  # nosec B105
         ),
@@ -224,6 +297,10 @@ def test_relay_modes(
         container.wait_for_smtp()
         result = container.exec("cat /etc/postfix/sasl_passwd")
         assert expected_line in result.stdout  # nosec B101
+        tls_level = container.exec("postconf -h smtp_tls_security_level").stdout
+        assert tls_level.strip() == env_overrides.get(  # nosec B101
+            "RELAY_TLS_SECURITY_LEVEL", "secure"
+        )
 
 
 @pytest.mark.parametrize(

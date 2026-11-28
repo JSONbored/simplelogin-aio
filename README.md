@@ -74,6 +74,8 @@ In other words, the template is responsible for exposing deployment-time and int
 - `/pgp` is the optional persistent GnuPG home.
 - `/custom-assets` is an optional advanced mount for file-based upstream settings.
 - DKIM keys are persisted under `/appdata/dkim` and symlinked into the in-container paths the app expects.
+- Images before `v4.83.6-aio.1` created the internal PostgreSQL database as `SQL_ASCII`, which drops mail whose sender name has non-ASCII characters. On the first boot of a newer image the database is converted to UTF8 once: a `pg_dump` backup goes to `/appdata/backups/`, and the original database is kept as `simplelogin_sql_ascii_<time>` until you drop it. An external `DB_URI` database is never touched.
+- Relay modes other than `direct` require TLS and verify the relay certificate (`RELAY_TLS_SECURITY_LEVEL=secure`). Set `encrypt` for a relay with a private CA or an IP-address relay host.
 - SimpleLogin treats `EMAIL_DOMAIN` as an alias domain. Registration emails must use a separate existing mailbox, not an address hosted by the new alias domain.
 
 ## Publishing and Releases

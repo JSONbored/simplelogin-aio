@@ -84,6 +84,14 @@ custom)
 	;;
 esac
 
+case "${RELAY_TLS_SECURITY_LEVEL:-secure}" in
+secure | verify | encrypt) ;;
+*)
+	echo -e "${RED}[ERROR] RELAY_TLS_SECURITY_LEVEL=${RELAY_TLS_SECURITY_LEVEL} is not supported; use secure, verify or encrypt.${NC}"
+	ERROR_COUNT=$((ERROR_COUNT + 1))
+	;;
+esac
+
 if [[ ${ERROR_COUNT} -gt 0 ]]; then
 	echo -e "${RED}Validation failed with ${ERROR_COUNT} error(s). Container startup halted.${NC}"
 	exit 1
