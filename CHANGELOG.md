@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## v4.83.7-aio.1 - 2026-11-28
+
+### Fixes
+
+- Update SimpleLogin to 4.83.6 and repair mail startup (#204)
+
+### Maintenance
+
+- Bump simplelogin to v4.83.7 (#210)
+
 ## v4.83.6-aio.1 - 2026-11-24
 
 ### Fixes
