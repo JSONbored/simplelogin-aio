@@ -33,8 +33,7 @@
 - For the simplest operation, keep the internal Postgres/Redis/Postfix defaults and only set the small required config set above.</Overview>
   <Changes>### 2026-11-28&#xD;
 - Generated from CHANGELOG.md during release preparation. Do not edit manually.&#xD;
-- Update SimpleLogin to 4.83.6 and repair mail startup (#204)&#xD;
-- Bump simplelogin to v4.83.7 (#210)</Changes>
+- Convert SQL_ASCII databases to UTF8 and make the relay TLS level configurable (#212)</Changes>
   <Category>Network:Privacy Network:Web Tools:Utilities</Category>
   <WebUI>http://[IP]:[PORT:7777]</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/JSONbored/awesome-unraid/main/simplelogin-aio.xml</TemplateURL>
