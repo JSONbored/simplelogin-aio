@@ -96,6 +96,7 @@
   <Config Name="Custom Relay Host" Target="CUSTOM_RELAYHOST" Default="" Mode="" Description="Required when RELAY_MODE=custom. Example: [smtp.provider.com]:587" Type="Variable" Display="advanced" Required="false" Mask="false"/>
   <Config Name="Custom Relay Username" Target="CUSTOM_USERNAME" Default="" Mode="" Description="SMTP username for your custom relay. Required when RELAY_MODE=custom." Type="Variable" Display="advanced" Required="false" Mask="true"/>
   <Config Name="Custom Relay Password" Target="CUSTOM_PASSWORD" Default="" Mode="" Description="SMTP password for your custom relay. Required when RELAY_MODE=custom." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Relay TLS Security Level" Target="RELAY_TLS_SECURITY_LEVEL" Default="secure|verify|encrypt" Mode="" Description="TLS check for every relay mode except direct. secure (default) verifies the relay certificate against the relay hostname. encrypt still requires TLS but skips the certificate check, for a relay with a private CA or an IP-address relay host. verify accepts the certificate name DNS returns." Type="Variable" Display="advanced" Required="false" Mask="false">secure</Config>
 
   <!-- AIO core overrides -->
   <Config Name="External PostgreSQL DB_URI" Target="DB_URI" Default="" Mode="" Description="Leave blank for the bundled database. When set to an external host, the bundled PostgreSQL stays idle. Format: postgresql://user:pass@host:5432/dbname" Type="Variable" Display="advanced" Required="false" Mask="true"/>

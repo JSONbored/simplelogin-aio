@@ -2,7 +2,7 @@
 # checkov:skip=CKV_DOCKER_3: s6-overlay requires root init for bundled services before daemons drop privileges
 ARG UPSTREAM_VERSION=v4.83.7
 ARG UPSTREAM_IMAGE_DIGEST=sha256:87e032c98618169e976f0c927df9f7c8a359390ccbb8de89f9fa5fdb1d8d6d6b
-FROM jsonbored/aio-base:s6-3.2.1.0@sha256:07db479a01a95ba28480b4605f5d1cc8bedb574b77cf167ee46e29b9558fee90 AS aio-base
+FROM jsonbored/aio-base:s6-3.2.3.2@sha256:9de69e8bae1aafc57653274fcc2ae363b0de78c63875c4b1d2dd752f8b759937 AS aio-base
 
 FROM simplelogin/app-ci:${UPSTREAM_VERSION}@${UPSTREAM_IMAGE_DIGEST}
 

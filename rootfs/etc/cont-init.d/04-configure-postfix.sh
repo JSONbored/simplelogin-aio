@@ -151,7 +151,10 @@ if [[ ${RELAY_MODE:-direct} != "direct" ]]; then
 	postconf -e "smtp_sasl_auth_enable = yes"
 	postconf -e "smtp_sasl_security_options = noanonymous"
 	postconf -e "smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd"
-	postconf -e "smtp_tls_security_level = secure"
+	# secure checks the relay certificate against its hostname; verify trusts the MX-style
+	# name from DNS; encrypt requires TLS without checking the certificate, for a relay
+	# with a private CA or an IP-address relayhost. Credentials never go out in clear.
+	postconf -e "smtp_tls_security_level = ${RELAY_TLS_SECURITY_LEVEL:-secure}"
 	postmap /etc/postfix/sasl_passwd
 	chmod 600 /etc/postfix/sasl_passwd /etc/postfix/sasl_passwd.db
 fi
