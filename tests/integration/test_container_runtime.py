@@ -86,7 +86,7 @@ NON_ASCII_ROUND_TRIP = (
     "\"import os, psycopg2; c = psycopg2.connect(os.environ['DB_URI']); cur = c.cursor(); "
     "cur.execute('insert into aio_probe values (%s)', ('S\\u00f8ren',)); c.commit(); "
     "cur.execute('select count(*) from aio_probe where name = %s', ('S\\u00f8ren',)); "
-    "print(cur.fetchone()[0])\""
+    'print(cur.fetchone()[0])"'
 )
 
 
@@ -103,12 +103,16 @@ def test_sql_ascii_database_from_older_images_becomes_utf8(
         preseed_appdata=[SQL_ASCII_CLUSTER],
     ) as container:
         container.wait_for_http()
-        assert psql(container, "simplelogin", "show server_encoding") == "UTF8"  # nosec B101
+        assert (  # nosec B101
+            psql(container, "simplelogin", "show server_encoding") == "UTF8"
+        )
         assert (  # nosec B101
             psql(container, "simplelogin", "select name from aio_probe")
             == "ascii-before-upgrade"
         )
-        assert psql(container, "simplelogin", "select count(*) from users") == "0"  # nosec B101
+        assert (  # nosec B101
+            psql(container, "simplelogin", "select count(*) from users") == "0"
+        )
         databases = psql(container, "postgres", "select datname from pg_database")
         legacy = [
             name
@@ -126,12 +130,16 @@ def test_sql_ascii_database_from_older_images_becomes_utf8(
 
         container.restart()
         container.wait_for_http()
-        assert psql(container, "simplelogin", "show server_encoding") == "UTF8"  # nosec B101
+        assert (  # nosec B101
+            psql(container, "simplelogin", "show server_encoding") == "UTF8"
+        )
         assert (  # nosec B101
             psql(container, "postgres", "select datname from pg_database").splitlines()
             == databases.splitlines()
         )
-        assert container.exec("ls /appdata/backups").stdout.split() == backups  # nosec B101
+        assert (  # nosec B101
+            container.exec("ls /appdata/backups").stdout.split() == backups
+        )
 
 
 def _submit_registration(container, email: str) -> str:
