@@ -142,6 +142,47 @@ def test_sql_ascii_database_from_older_images_becomes_utf8(
         )
 
 
+# Settings SimpleLogin 4.83.7 reads that the template gained. Unraid passes blank
+# fields as empty variables, which int() and the storage check reject.
+NEW_SETTINGS = (
+    "EVENT_WEBHOOK_TOKEN",
+    "MAX_PROVIDER_COMPLAINTS_1D",
+    "MAX_DOMAIN_CHECKS",
+    "POSTFIX_BACKUP_PORT",
+    "MEM_STORE_SOCKET_TIMEOUT",
+    "SESSION_JSON_SERIALIZATION",
+    "SESSION_PICKLE_FALLBACK",
+    "UNSENT_EMAIL_STORAGE",
+    "UNSENT_EMAIL_S3_PREFIX",
+    "UNSENT_EMAIL_BACKOFF_BASE_SECS",
+    "UNSENT_EMAIL_MAX_ATTEMPTS",
+    "NOREPLIES",
+    "METRICS_BACKENDS",
+    "PROMETHEUS_METRICS_TOKEN",
+    "PROMETHEUS_METRIC_PREFIX",
+    "PROMETHEUS_MULTIPROC_DIR",
+    "METRICS_SERVER_PORT",
+    "METRICS_SERVER_HOST",
+)
+
+
+def test_new_settings_blank_or_set_reach_simplelogin(runtime: DockerRuntime) -> None:
+    env = {name: "" for name in NEW_SETTINGS}
+    env.update({"METRICS_BACKENDS": "noop", "UNSENT_EMAIL_MAX_ATTEMPTS": "5"})
+    with runtime.container(env_overrides=env) as container:
+        container.wait_for_http()
+        container.wait_for_smtp()
+        rendered = container.exec("cat /code/.env").stdout.splitlines()
+        assert "METRICS_BACKENDS=noop" in rendered  # nosec B101
+        assert "UNSENT_EMAIL_MAX_ATTEMPTS=5" in rendered  # nosec B101
+        written = [line for line in rendered if line.split("=", 1)[0] in NEW_SETTINGS]
+        assert sorted(written) == [  # nosec B101
+            "METRICS_BACKENDS=noop",
+            "UNSENT_EMAIL_MAX_ATTEMPTS=5",
+        ]
+        assert container.is_running()  # nosec B101
+
+
 def _submit_registration(container, email: str) -> str:
     register_url = f"http://127.0.0.1:{container.http_port}/auth/register"
     opener = urllib.request.build_opener(
