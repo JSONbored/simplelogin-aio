@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v4.83.7-aio.3 - 2026-11-29
+
+### Features
+
+- Offer every setting SimpleLogin 4.83.7 reads (#214)
+
 ## v4.83.7-aio.2 - 2026-11-28
 
 ### Fixes
