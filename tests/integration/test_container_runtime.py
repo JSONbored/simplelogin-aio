@@ -163,6 +163,8 @@ NEW_SETTINGS = (
     "PROMETHEUS_MULTIPROC_DIR",
     "METRICS_SERVER_PORT",
     "METRICS_SERVER_HOST",
+    "EMAIL_HANDLER_HEALTH_ADDRESS",
+    "EMAIL_HANDLER_READY_ADDRESS",
 )
 
 
@@ -180,6 +182,8 @@ def test_new_settings_blank_or_set_reach_simplelogin(runtime: DockerRuntime) -> 
             "METRICS_BACKENDS=noop",
             "UNSENT_EMAIL_MAX_ATTEMPTS=5",
         ]
+        for flag in ("MAINTENANCE_MODE", "ALLOW_NEW_OAUTH_CLIENTS"):
+            assert f"{flag}=1" not in rendered  # nosec B101
         assert container.is_running()  # nosec B101
 
 

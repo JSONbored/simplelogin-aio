@@ -411,6 +411,86 @@
       "enabled"
     ]
   },
+  "MAINTENANCE_MODE": {
+    "template_values": ["false", "true"],
+    "template_default": "false",
+    "runtime_values": ["1"],
+    "write_env": true,
+    "env_helper": "presence",
+    "container_env_values": [
+      "",
+      "0",
+      "1",
+      "false",
+      "true",
+      "no",
+      "yes",
+      "off",
+      "on",
+      "disabled",
+      "enabled"
+    ]
+  },
+  "ALLOW_NEW_OAUTH_CLIENTS": {
+    "template_values": ["false", "true"],
+    "template_default": "false",
+    "runtime_values": ["1"],
+    "write_env": true,
+    "env_helper": "presence",
+    "container_env_values": [
+      "",
+      "0",
+      "1",
+      "false",
+      "true",
+      "no",
+      "yes",
+      "off",
+      "on",
+      "disabled",
+      "enabled"
+    ]
+  },
+  "ENFORCE_OAUTH_CLIENT_APPROVED": {
+    "template_values": ["false", "true"],
+    "template_default": "false",
+    "runtime_values": ["1"],
+    "write_env": true,
+    "env_helper": "presence",
+    "container_env_values": [
+      "",
+      "0",
+      "1",
+      "false",
+      "true",
+      "no",
+      "yes",
+      "off",
+      "on",
+      "disabled",
+      "enabled"
+    ]
+  },
+  "PADDLE_ALLOW_UNSIGNED_PASSTHROUGH": {
+    "template_values": ["false", "true"],
+    "template_default": "false",
+    "runtime_values": ["1"],
+    "write_env": true,
+    "env_helper": "presence",
+    "container_env_values": [
+      "",
+      "0",
+      "1",
+      "false",
+      "true",
+      "no",
+      "yes",
+      "off",
+      "on",
+      "disabled",
+      "enabled"
+    ]
+  },
   "USE_RUST_PGP": {
     "template_values": ["false", "true"],
     "template_default": "false",
