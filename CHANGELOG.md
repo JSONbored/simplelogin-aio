@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v4.83.9-aio.1 - 2026-12-04
+
+### Maintenance
+
+- Bump simplelogin to v4.83.9 (#218)
+
 ## v4.83.7-aio.3 - 2026-11-29
 
 ### Features
